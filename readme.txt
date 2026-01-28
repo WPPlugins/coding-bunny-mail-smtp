@@ -4,7 +4,7 @@ Tags: smtp, email, wp_mail, mail, phpmailer
 Requires at least: 6.0
 Tested up to: 6.9
 Requires PHP: 8.0
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -74,8 +74,11 @@ It is recommended to use only one SMTP/mail plugin at a time.
 
 == Changelog ==
 
-= 1.0.0 =
-Initial release.
+= 1.0.1 – 01/28/2026 =
+* Fix: Fixed test email saving error
+
+= 1.0.0 – 01/27/2026 =
+* New: Initial Release
 
 == Uninstall ==
 
