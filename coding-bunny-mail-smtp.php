@@ -3,7 +3,7 @@
 * Plugin Name: CodingBunny Mail SMTP
 * Plugin URI: https://coding-bunny.com/mail-smtp/
 * Description: Configure an SMTP server to send emails from your WordPress site. Simple, lightweight, and easy to set up.
-* Version: 1.0.1
+* Version: 1.0.2
 * Requires at least: 6.0
 * Requires PHP: 8.0
 * Author: CodingBunny
@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
 
 define('CODINGBUNNY_MAIL_SMTP_SLUG', 'coding-bunny-mail-smtp');
 define('CODINGBUNNY_MAIL_SMTP_GROUP', 'codingbunny_mail_smtp_group');
-define('CODINGBUNNY_MAIL_SMTP_VERSION', '1.0.1');
+define('CODINGBUNNY_MAIL_SMTP_VERSION', '1.0.2');
 
 function codingbunny_mail_smtp_encrypt($plain) {
 	$plain = (string) $plain;
@@ -122,7 +122,6 @@ public function register_settings() {
 	register_setting(CODINGBUNNY_MAIL_SMTP_GROUP, 'codingbunny_mail_smtp_username', 'sanitize_text_field');
 	register_setting(CODINGBUNNY_MAIL_SMTP_GROUP, 'codingbunny_mail_smtp_from_email', 'sanitize_email');
 	register_setting(CODINGBUNNY_MAIL_SMTP_GROUP, 'codingbunny_mail_smtp_from_name', 'sanitize_text_field');
-	register_setting(CODINGBUNNY_MAIL_SMTP_GROUP, 'codingbunny_mail_smtp_test', 'sanitize_email');
 	register_setting(
 	CODINGBUNNY_MAIL_SMTP_GROUP,
 	'codingbunny_mail_smtp_password',
@@ -364,6 +363,8 @@ $test_email_value = get_option('codingbunny_mail_smtp_test', get_option('admin_e
 			$phpmailer->Sender   = $from_email;
 			$phpmailer->From     = $from_email;
 			$phpmailer->FromName = $name;
+		} elseif ($from_name !== '') {
+    		$phpmailer->FromName = $from_name;
 		}
 	}
 }
