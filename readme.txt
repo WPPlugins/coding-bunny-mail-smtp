@@ -2,9 +2,9 @@
 Contributors: codingbunny
 Tags: smtp, email, wp_mail, mail, phpmailer
 Requires at least: 6.0
-Tested up to: 6.9
+Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -73,6 +73,14 @@ Yes. Simply disable the "Enable SMTP" toggle.
 It is recommended to use only one SMTP/mail plugin at a time.
 
 == Changelog ==
+
+= 1.0.3 – 03/06/2026 =
+* Improved: Compatibility with WordPress 7
+* Improved: Added placeholder in the password field when it is set
+* Improved: Improved error handling
+* Improved: Optimized the sending of test emails
+* Improved: Improved compatibility with SMTP servers
+* Improved: Improved password security
 
 = 1.0.2 – 01/28/2026 =
 * Fix: Fixed a bug that deleted the test email when saving settings
