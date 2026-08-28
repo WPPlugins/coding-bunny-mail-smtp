@@ -4,7 +4,7 @@
 * Plugin Name: CodingBunny Mail SMTP
 * Plugin URI: https://coding-bunny.com/mail-smtp/
 * Description: Configure an SMTP server to send emails from your WordPress site. Simple, lightweight, and easy to set up.
-* Version: 1.0.3
+* Version: 1.0.4
 * Requires at least: 6.0
 * Requires PHP: 8.0
 * Author: CodingBunny
@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
 
 define('CODINGBUNNY_MAIL_SMTP_SLUG', 'coding-bunny-mail-smtp');
 define('CODINGBUNNY_MAIL_SMTP_GROUP', 'codingbunny_mail_smtp_group');
-define('CODINGBUNNY_MAIL_SMTP_VERSION', '1.0.3');
+define('CODINGBUNNY_MAIL_SMTP_VERSION', '1.0.4');
 
 class CodingBunny_Mail_SMTP {
 
