@@ -4,6 +4,7 @@
 	--cb-secondary: #e9e9e9;
 	--cb-white: #ffffff;
 	--cb-black: #2b3337;
+	--cb-border: #dcdcde;
 	--cb-big-title: 23px;
 	--cb-small-title: 18px;
 	--cb-text: 13px;
@@ -11,29 +12,31 @@
 }
 
 /* ===== CONTAINER ===== */
-.wrap {
+.cbsmtp-dashboard {
 	flex: 1;
 	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
 }
 
+/* ===== HEADER ===== */
 .cbsmtp-header {
 	position: relative;
-    padding: 10px 30px;
-    background: var(--cb-black);
+	padding: 10px 30px;
+	background: var(--cb-black);
 	display: flex;
-    -webkit-box-pack: justify;
-    -ms-flex-pack: justify;
-    justify-content: space-between;
-    -webkit-box-align: center;
-    -ms-flex-align: center;
-    align-items: center;
+	flex-wrap: wrap;
+	gap: 16px;
+	justify-content: space-between;
+	align-items: center;
 }
 
 .cbsmtp-header-left {
-	display:flex;
-	align-items:center;
-	gap:12px;
-	flex:0 1 auto;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex: 0 1 auto;
 }
 
 .cbsmtp-header p {
@@ -45,8 +48,14 @@
 .cbsmtp-header span {
 	font-size: var(--cb-small-text);
 }
+
 .cbsmtp-logo {
-	width:48px;
+	width: 48px;
+}
+
+.cbsmtp-logo-fallback {
+	color: var(--cb-white);
+	font-weight: 600;
 }
 
 .cbsmtp-version {
@@ -56,15 +65,16 @@
 .cbsmtp-doc-block {
 	color: var(--cb-white);
 	display: flex;
-    padding: 12px;
-    border: 1px solid var(--cb-primary);
-    border-radius: 3px;
+	padding: 12px;
+	border: 1px solid var(--cb-primary);
+	border-radius: 3px;
 }
 
 .cbsmtp-doc-text a {
 	color: var(--cb-primary);
 }
 
+/* ===== SECTIONS ===== */
 .cbsmtp-section {
 	background-color: var(--cb-white);
 	padding: 24px;
@@ -72,21 +82,54 @@
 	box-sizing: border-box;
 }
 
-.form-table th {
-    vertical-align: middle;
+.cbsmtp-dashboard .form-table th {
+	vertical-align: middle;
+}
+
+/* ===== DESCRIPTIONS ===== */
+.cbsmtp-dashboard .form-table td .description,
+.cbsmtp-log-empty {
+	margin: 6px 0 0;
+	font-size: var(--cb-text);
+	font-style: normal;
+	color: inherit;
+}
+
+.cbsmtp-constant-note code {
+	font-size: var(--cb-small-text);
+}
+
+/* ===== NOTICES ===== */
+.cbsmtp-dashboard td > .notice {
+	display: inline-block;
+	margin: 6px 0 0 10px;
+	padding: 4px 10px;
+	vertical-align: middle;
+	box-shadow: none;
+}
+
+.cbsmtp-dashboard td[colspan] > .notice {
+	display: block;
+	margin: 8px 0;
+	padding: 10px 12px;
 }
 
 /* ===== TOGGLES ===== */
-.cbsmtp-toggle {
-	display: none !important;
-}
-
 .cbsmtp-toggle-label,
 .cbsmtp-toggle-label span {
 	position: relative;
 	display: flex;
 	align-items: center;
 	cursor: pointer;
+}
+
+.cbsmtp-toggle {
+	position: absolute !important;
+	width: 1px !important;
+	height: 1px !important;
+	margin: 0 !important;
+	opacity: 0;
+	overflow: hidden;
 }
 
 .cbsmtp-toggle-label .cbsmtp-slider {
@@ -119,13 +162,58 @@
 	transform: translateX(16px);
 }
 
-/* ===== BUTTONS ===== */
-.wp-core-ui .button-primary {
-	background: var(--cb-black)!important;
-	color: var(--cb-white)!important;
-	border: 1 solid var(--cb-black)!important;
+.cbsmtp-toggle:focus-visible + .cbsmtp-slider {
+	outline: 2px solid var(--cb-primary);
+	outline-offset: 2px;
 }
 
-.wp-core-ui .button-primary:hover {
+.cbsmtp-toggle:disabled + .cbsmtp-slider,
+.cbsmtp-toggle:disabled ~ .cbsmtp-toggle-text {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+/* ===== BUTTONS ===== */
+.wp-core-ui .cbsmtp-dashboard .button-primary {
+	background: var(--cb-black) !important;
+	color: var(--cb-white) !important;
+	border: 1px solid var(--cb-black) !important;
+}
+
+.wp-core-ui .cbsmtp-dashboard .button-primary:hover {
 	opacity: 0.6;
+}
+
+.wp-core-ui .cbsmtp-dashboard .cbsmtp-inline-button {
+	margin-left: 10px;
+}
+
+/* ===== FAILED EMAILS LOG ===== */
+.cbsmtp-log-wrapper {
+	overflow-x: auto;
+	margin: 16px 0 0;
+}
+
+.cbsmtp-log-table td {
+	word-break: break-word;
+	vertical-align: top;
+}
+
+.cbsmtp-log-table .cbsmtp-log-date {
+	white-space: nowrap;
+}
+
+/* ===== RESPONSIVE ===== */
+@media screen and (max-width: 782px) {
+	.cbsmtp-header {
+		padding: 10px 16px;
+	}
+
+	.wp-core-ui .cbsmtp-dashboard .cbsmtp-inline-button {
+		margin: 10px 0 0;
+	}
+
+	.cbsmtp-dashboard td > .notice {
+		margin: 8px 0 0;
+	}
 }
