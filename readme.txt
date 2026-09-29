@@ -4,7 +4,7 @@ Tags: smtp, email, wp_mail, mail, phpmailer
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -98,6 +98,13 @@ Yes. Simply disable the "Enable SMTP" toggle.
 It is recommended to use only one SMTP/mail plugin at a time.
 
 == Changelog ==
+
+= 1.0.6 – 09/29/2026 =
+* Improved: Redesigned admin interface, consistent with the other CodingBunny plugins
+* New: Sidebar navigation with separate sections for SMTP settings, test email and failed emails log
+* New: Status panel showing whether SMTP is enabled, the server in use, the encryption and the sender address
+* New: The number of failed emails is shown next to the log section
+* Improved: After sending a test email or clearing the log you return to the same section
 
 = 1.0.5 – 09/27/2026 =
 * New: SMTP settings can be defined as constants in wp-config.php

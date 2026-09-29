@@ -3,7 +3,7 @@
 /**
 * Plugin Name: CodingBunny Mail SMTP
 * Description: Configure an SMTP server to send emails from your WordPress site. Simple, lightweight, and easy to set up.
-* Version: 1.0.5
+* Version: 1.0.6
 * Requires at least: 6.0
 * Requires PHP: 8.0
 * Author: CodingBunny
@@ -19,7 +19,7 @@ if (!defined('ABSPATH')) {
 define('CODINGBUNNY_MAIL_SMTP_SLUG', 'coding-bunny-mail-smtp');
 define('CODINGBUNNY_MAIL_SMTP_GROUP', 'codingbunny_mail_smtp_group');
 define('CODINGBUNNY_MAIL_SMTP_LOG_GROUP', 'codingbunny_mail_smtp_log_group');
-define('CODINGBUNNY_MAIL_SMTP_VERSION', '1.0.5');
+define('CODINGBUNNY_MAIL_SMTP_VERSION', '1.0.6');
 define('CODINGBUNNY_MAIL_SMTP_LOG_OPTION', 'codingbunny_mail_smtp_log');
 define('CODINGBUNNY_MAIL_SMTP_LOG_MAX', 100);
 define('CODINGBUNNY_MAIL_SMTP_CRON_HOOK', 'codingbunny_mail_smtp_prune_log');
@@ -289,8 +289,12 @@ class CodingBunny_Mail_SMTP {
 		set_transient(self::NOTICE_TRANSIENT, ['status' => $status, 'message' => $message], 30);
 	}
 
-	private function redirect_to_settings() {
-		wp_safe_redirect(admin_url('options-general.php?page=' . CODINGBUNNY_MAIL_SMTP_SLUG));
+	private function redirect_to_settings($tab = '') {
+		$url = admin_url('options-general.php?page=' . CODINGBUNNY_MAIL_SMTP_SLUG);
+		if ('' !== $tab) {
+			$url = add_query_arg('tab', $tab, $url);
+		}
+		wp_safe_redirect($url);
 		exit;
 	}
 
@@ -305,13 +309,13 @@ class CodingBunny_Mail_SMTP {
 
 		if (!is_email($to)) {
 			$this->set_notice('error', __('Invalid email address.', 'coding-bunny-mail-smtp'));
-			$this->redirect_to_settings();
+			$this->redirect_to_settings('test');
 		}
 
 		if (isset($_POST['codingbunny_save_test'])) {
 			update_option('codingbunny_mail_smtp_test', $to);
 			$this->set_notice('success', __('Test email address saved.', 'coding-bunny-mail-smtp'));
-			$this->redirect_to_settings();
+			$this->redirect_to_settings('test');
 		}
 
 		$this->mail_error = '';
@@ -325,7 +329,7 @@ class CodingBunny_Mail_SMTP {
 			$this->set_notice('error', __('Failed to send test email.', 'coding-bunny-mail-smtp') . $error_msg);
 		}
 
-		$this->redirect_to_settings();
+		$this->redirect_to_settings('test');
 	}
 
 	public function handle_clear_log() {
@@ -337,7 +341,7 @@ class CodingBunny_Mail_SMTP {
 
 		delete_option(CODINGBUNNY_MAIL_SMTP_LOG_OPTION);
 		$this->set_notice('success', __('Failed emails log cleared.', 'coding-bunny-mail-smtp'));
-		$this->redirect_to_settings();
+		$this->redirect_to_settings('log');
 	}
 
 	public function capture_mail_error($wp_error) {
@@ -488,15 +492,30 @@ class CodingBunny_Mail_SMTP {
 
 		$pwd_status = $this->get_password_status();
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$current_tab = isset($_GET['tab']) ? sanitize_key(wp_unslash($_GET['tab'])) : 'settings';
+		if (!in_array($current_tab, ['settings', 'test', 'log'], true)) {
+			$current_tab = 'settings';
+		}
+
+		$sponsor_url      = (string) apply_filters('codingbunny_mail_smtp_sponsor_url', 'https://github.com/sponsors/CodingBunnyDev');
+		$encryption_label = ['none' => __('None', 'coding-bunny-mail-smtp'), 'tls' => 'TLS', 'ssl' => 'SSL'];
+		$log_count        = count($log);
+		$tabs             = [
+			'settings' => ['label' => __('SMTP Settings', 'coding-bunny-mail-smtp'), 'icon' => 'dashicons-admin-settings'],
+			'test'     => ['label' => __('Test Email', 'coding-bunny-mail-smtp'), 'icon' => 'dashicons-email-alt'],
+			'log'      => ['label' => __('Failed Emails Log', 'coding-bunny-mail-smtp'), 'icon' => 'dashicons-list-view'],
+		];
+
 		?>
 		<div class="wrap cbsmtp-dashboard">
 			<h1 class="screen-reader-text"><?php echo esc_html__('CodingBunny Mail SMTP', 'coding-bunny-mail-smtp'); ?></h1>
 			<div class="cbsmtp-header">
 				<div class="cbsmtp-header-left">
 					<?php if ($logo_url) : ?>
-						<img src="<?php echo esc_url($logo_url); ?>" alt="<?php echo esc_attr__('CodingBunny logo', 'coding-bunny-mail-smtp'); ?>" class="cbsmtp-logo" role="img" aria-label="<?php echo esc_attr__('CodingBunny logo', 'coding-bunny-mail-smtp'); ?>" />
+						<img src="<?php echo esc_url($logo_url); ?>" alt="<?php echo esc_attr__('CodingBunny logo', 'coding-bunny-mail-smtp'); ?>" class="cbsmtp-logo" />
 					<?php else : ?>
-						<div class="cbsmtp-logo-fallback" aria-hidden="false"><?php echo esc_html__('CodingBunny', 'coding-bunny-mail-smtp'); ?></div>
+						<div class="cbsmtp-logo-fallback"><?php echo esc_html__('CodingBunny', 'coding-bunny-mail-smtp'); ?></div>
 					<?php endif; ?>
 					<div class="cbsmtp-title">
 						<p>
@@ -505,9 +524,77 @@ class CodingBunny_Mail_SMTP {
 						</p>
 					</div>
 				</div>
+				<?php if ('' !== $sponsor_url) : ?>
+					<div class="cbsmtp-header-right">
+						<a class="cbsmtp-sponsor-link" href="<?php echo esc_url($sponsor_url); ?>" target="_blank" rel="noopener">
+							<span class="dashicons dashicons-heart" aria-hidden="true"></span>
+							<?php esc_html_e('Love this plugin? Support the development', 'coding-bunny-mail-smtp'); ?>
+						</a>
+					</div>
+				<?php endif; ?>
 			</div>
+
+			<div class="cbsmtp-layout">
+				<nav class="cbsmtp-sidebar" aria-label="<?php echo esc_attr__('Plugin sections', 'coding-bunny-mail-smtp'); ?>">
+					<div class="cbsmtp-info-panel" aria-label="<?php echo esc_attr__('SMTP status', 'coding-bunny-mail-smtp'); ?>">
+						<ul class="cbsmtp-info-list">
+							<li class="cbsmtp-info-row">
+								<span class="dashicons dashicons-email" aria-hidden="true"></span>
+								<span class="cbsmtp-info-content">
+									<span class="cbsmtp-info-label"><?php echo esc_html__('SMTP:', 'coding-bunny-mail-smtp'); ?></span>
+									<?php if ($enabled) : ?>
+										<span class="cbsmtp-info-value"><?php echo esc_html__('Enabled', 'coding-bunny-mail-smtp'); ?></span>
+									<?php else : ?>
+										<span class="cbsmtp-info-value cbsmtp-info-value--off"><?php echo esc_html__('Disabled (PHP mail)', 'coding-bunny-mail-smtp'); ?></span>
+									<?php endif; ?>
+								</span>
+							</li>
+							<li class="cbsmtp-info-row">
+								<span class="dashicons dashicons-networking" aria-hidden="true"></span>
+								<span class="cbsmtp-info-content">
+									<span class="cbsmtp-info-label"><?php echo esc_html__('Server:', 'coding-bunny-mail-smtp'); ?></span>
+									<?php if ('' !== trim((string) $host)) : ?>
+										<span class="cbsmtp-info-value"><?php echo esc_html(trim((string) $host) . ':' . $port); ?></span>
+									<?php else : ?>
+										<span class="cbsmtp-info-value cbsmtp-info-value--off"><?php echo esc_html__('Not configured', 'coding-bunny-mail-smtp'); ?></span>
+									<?php endif; ?>
+								</span>
+							</li>
+							<li class="cbsmtp-info-row">
+								<span class="dashicons dashicons-lock" aria-hidden="true"></span>
+								<span class="cbsmtp-info-content">
+									<span class="cbsmtp-info-label"><?php echo esc_html__('Encryption:', 'coding-bunny-mail-smtp'); ?></span>
+									<span class="cbsmtp-info-value<?php echo ('none' === $encryption) ? ' cbsmtp-info-value--off' : ''; ?>"><?php echo esc_html($encryption_label[$encryption] ?? strtoupper((string) $encryption)); ?></span>
+								</span>
+							</li>
+							<li class="cbsmtp-info-row">
+								<span class="dashicons dashicons-admin-users" aria-hidden="true"></span>
+								<span class="cbsmtp-info-content">
+									<span class="cbsmtp-info-label"><?php echo esc_html__('From:', 'coding-bunny-mail-smtp'); ?></span>
+									<span class="cbsmtp-info-value"><?php echo esc_html('' !== (string) $from_email ? $from_email : get_option('admin_email')); ?></span>
+								</span>
+							</li>
+						</ul>
+					</div>
+
+					<?php foreach ($tabs as $slug => $tab) : ?>
+						<?php $is_active = ($current_tab === $slug); ?>
+						<a class="cbsmtp-sidebar-item<?php echo $is_active ? ' cbsmtp-sidebar-item--active' : ''; ?>"
+							href="<?php echo esc_url(add_query_arg('tab', $slug, admin_url('options-general.php?page=' . CODINGBUNNY_MAIL_SMTP_SLUG))); ?>"
+							aria-current="<?php echo $is_active ? 'page' : 'false'; ?>">
+							<span class="dashicons <?php echo esc_attr($tab['icon']); ?>" aria-hidden="true"></span>
+							<span class="cbsmtp-sidebar-label"><?php echo esc_html($tab['label']); ?></span>
+							<?php if ('log' === $slug && $log_count > 0) : ?>
+								<span class="cbsmtp-tab-count" aria-label="<?php echo esc_attr(sprintf(/* translators: %d = number of failed emails */ _n('%d failed email', '%d failed emails', $log_count, 'coding-bunny-mail-smtp'), $log_count)); ?>"><?php echo esc_html(number_format_i18n($log_count)); ?></span>
+							<?php endif; ?>
+						</a>
+					<?php endforeach; ?>
+				</nav>
+
+				<div class="cbsmtp-main">
+					<?php if ('settings' === $current_tab) : ?>
 			<div class="cbsmtp-section">
-				<h3><?php echo esc_html__('Settings', 'coding-bunny-mail-smtp'); ?></h3>
+				<h3 class="cbsmtp-section-title"><?php echo esc_html__('Settings', 'coding-bunny-mail-smtp'); ?></h3>
 				<p><?php echo esc_html__('Configure SMTP as your primary sending method. If disabled, WordPress will use its default PHP mail.', 'coding-bunny-mail-smtp'); ?></p>
 				<form method="post" action="options.php" aria-label="<?php echo esc_attr__('CodingBunny Mail SMTP settings form', 'coding-bunny-mail-smtp'); ?>">
 					<?php settings_fields(CODINGBUNNY_MAIL_SMTP_GROUP); ?>
@@ -596,7 +683,7 @@ class CodingBunny_Mail_SMTP {
 							</td>
 						</tr>
 						<tr>
-							<td colspan="2" style="padding: 0"><p class="notice notice-warning"><?php
+							<td colspan="2" class="cbsmtp-full-row"><p class="notice notice-warning"><?php
 								$warning_text = sprintf(
 									/* translators: %1$s and %2$s = line break tags */
 									__('To ensure that your emails do not end up in spam, make sure that the "From Email" address uses the same domain as your SMTP server.%1$sAlso, verify that the SPF, DKIM, and DMARC records are configured correctly in your DNS panel.%2$sUsing generic addresses (such as @gmail.com) as the sender on third-party servers is strongly discouraged.', 'coding-bunny-mail-smtp'),
@@ -624,8 +711,9 @@ class CodingBunny_Mail_SMTP {
 					<?php submit_button(esc_html__('Save Settings', 'coding-bunny-mail-smtp'), 'primary', 'submit', true, ['aria-label' => esc_attr__('Save CodingBunny Mail SMTP settings', 'coding-bunny-mail-smtp')]); ?>
 				</form>
 			</div>
+					<?php elseif ('test' === $current_tab) : ?>
 			<div class="cbsmtp-section">
-				<h3><?php echo esc_html__('Test Email', 'coding-bunny-mail-smtp'); ?></h3>
+				<h3 class="cbsmtp-section-title"><?php echo esc_html__('Test Email', 'coding-bunny-mail-smtp'); ?></h3>
 				<p><?php echo esc_html__('Send a test email to verify that the settings are correct.', 'coding-bunny-mail-smtp'); ?></p>
 				<form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" aria-label="<?php echo esc_attr__('Send test email form', 'coding-bunny-mail-smtp'); ?>">
 					<input type="hidden" name="action" value="codingbunny_test_email">
@@ -641,8 +729,9 @@ class CodingBunny_Mail_SMTP {
 					</p>
 				</form>
 			</div>
+					<?php else : ?>
 			<div class="cbsmtp-section">
-				<h3><?php echo esc_html__('Failed Emails Log', 'coding-bunny-mail-smtp'); ?></h3>
+				<h3 class="cbsmtp-section-title"><?php echo esc_html__('Failed Emails Log', 'coding-bunny-mail-smtp'); ?></h3>
 				<p><?php echo esc_html__('Emails that WordPress fails to send are recorded here. Only the date, recipients, subject and error are stored: the message content is never saved.', 'coding-bunny-mail-smtp'); ?></p>
 				<form method="post" action="options.php" aria-label="<?php echo esc_attr__('Failed emails log settings form', 'coding-bunny-mail-smtp'); ?>">
 					<?php settings_fields(CODINGBUNNY_MAIL_SMTP_LOG_GROUP); ?>
@@ -707,9 +796,12 @@ class CodingBunny_Mail_SMTP {
 					<form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="cbsmtp-clear-log-form" aria-label="<?php echo esc_attr__('Clear failed emails log form', 'coding-bunny-mail-smtp'); ?>">
 						<input type="hidden" name="action" value="codingbunny_clear_log">
 						<?php wp_nonce_field('codingbunny_clear_log_action', 'codingbunny_clear_log_nonce'); ?>
-						<?php submit_button(esc_html__('Clear Log', 'coding-bunny-mail-smtp'), 'primary', 'codingbunny_clear_log', true); ?>
+						<?php submit_button(esc_html__('Clear Log', 'coding-bunny-mail-smtp'), 'delete', 'codingbunny_clear_log', true); ?>
 					</form>
 				<?php endif; ?>
+			</div>
+					<?php endif; ?>
+				</div>
 			</div>
 		</div>
 		<?php
