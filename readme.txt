@@ -4,7 +4,7 @@ Tags: smtp, email, wp_mail, mail, phpmailer
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.0.6
+Stable tag: 1.0.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,6 +19,7 @@ By default, WordPress uses the `wp_mail()` function which relies on the serverâ€
 ### Key Features
 
 * Enable or disable SMTP with a single toggle
+* Presets for the most common mail providers
 * Supports SSL, TLS, or no encryption
 * SMTP port suggested automatically based on the encryption type
 * Optional SMTP authentication (username & password)
@@ -26,6 +27,7 @@ By default, WordPress uses the `wp_mail()` function which relies on the serverâ€
 * Settings can be defined as constants in wp-config.php
 * Custom "From Email" and "From Name"
 * Built-in test email tool
+* SPF, DKIM and DMARC check of the sender domain
 * Failed emails log with configurable retention
 * Lightweight, no third-party dependencies
 * Fully compatible with WordPress PHPMailer
@@ -33,7 +35,7 @@ By default, WordPress uses the `wp_mail()` function which relies on the serverâ€
 
 ### Security
 
-The SMTP password is encrypted before being stored in the database and is never displayed in plain text in the WordPress admin area. For maximum security, you can define it as a constant in wp-config.php so that it is never stored in the database at all.
+The SMTP password is encrypted with authenticated AES-256-GCM before being stored in the database and is never displayed in plain text in the WordPress admin area. For maximum security, you can define it as a constant in wp-config.php so that it is never stored in the database at all.
 
 == Installation ==
 
@@ -98,6 +100,18 @@ Yes. Simply disable the "Enable SMTP" toggle.
 It is recommended to use only one SMTP/mail plugin at a time.
 
 == Changelog ==
+
+= 1.0.7 â€“ 10/20/2026 =
+* New: Mail provider presets (Aruba, Register.it, IONOS, SiteGround, Gmail / Google Workspace, Microsoft 365, Brevo, SendGrid, Mailgun) that fill in host, port and encryption and show provider-specific tips
+* New: DNS Check section that verifies the SPF, DKIM and DMARC records of the sender domain with a green / yellow / red status
+* Improved: The SMTP password is now encrypted with authenticated AES-256-GCM and no longer depends on the site URL; existing passwords are upgraded automatically
+* Fix: Emails are no longer rejected when the "From Email" uses a different domain than the SMTP account (e.g. @gmail.com): the SMTP account is used as sender and the "From Email" becomes the Reply-To address
+* Fix: The envelope sender (Return-Path) now always matches the authenticated SMTP account
+* New: Filters `codingbunny_mail_smtp_force_account_sender`, `codingbunny_mail_smtp_providers` and `codingbunny_mail_smtp_free_mailbox_domains`
+* Fix: The test email result is now shown inside the Test Email section, even when the SMTP server does not respond or admin notices are hidden
+* New: The test result shows whether the email was sent via SMTP or PHP mail(), the server used, the sender and the SMTP server responses
+* Fix: "None" encryption no longer attempts STARTTLS automatically
+* Improved: SMTP connection timeout reduced to 15 seconds (filterable via `codingbunny_mail_smtp_timeout`)
 
 = 1.0.6 â€“ 09/29/2026 =
 * Improved: Redesigned admin interface, consistent with the other CodingBunny plugins

@@ -458,7 +458,196 @@
 }
 
 /* ==========================================================================
-   9. RESPONSIVE
+   9. TEST RESULT
+   ========================================================================== */
+.cbsmtp-test-result {
+	margin: 12px 0 4px;
+	padding: 12px 14px;
+	background: var(--cbsmtp-white);
+	border: 1px solid var(--cbsmtp-gray);
+	border-left-width: 4px;
+	border-radius: 4px;
+	color: var(--cbsmtp-black);
+	font-size: var(--cbsmtp-text);
+}
+
+.cbsmtp-test-result--success {
+	border-left-color: var(--cbsmtp-green);
+}
+
+.cbsmtp-test-result--warning {
+	border-left-color: var(--cbsmtp-orange);
+}
+
+.cbsmtp-test-result--error {
+	border-left-color: var(--cbsmtp-red);
+}
+
+.cbsmtp-test-result-message {
+	margin: 0;
+	font-weight: 600;
+}
+
+.cbsmtp-test-result-summary {
+	margin: 8px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.cbsmtp-test-result-summary li {
+	margin: 2px 0;
+}
+
+.cbsmtp-test-result-server {
+	margin-top: 8px;
+}
+
+.cbsmtp-test-result-server summary {
+	cursor: pointer;
+}
+
+.cbsmtp-test-result-server pre {
+	margin: 8px 0 0;
+	padding: 10px;
+	max-height: 240px;
+	overflow: auto;
+	background: var(--cbsmtp-row-alt);
+	border-radius: 4px;
+	font-size: 12px;
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+/* ==========================================================================
+   10. DNS CHECK
+   ========================================================================== */
+.cbsmtp-provider-note:empty {
+	display: none;
+}
+
+.cbsmtp-dns-domain,
+.cbsmtp-dns-checked {
+	margin: 12px 0 8px;
+	color: var(--cbsmtp-black);
+	font-size: var(--cbsmtp-text);
+}
+
+.cbsmtp-dns-checked {
+	font-size: 12px;
+	opacity: 0.7;
+}
+
+.cbsmtp-dns-overall {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 12px 0;
+	padding: 12px 14px;
+	border: 1px solid var(--cbsmtp-gray);
+	border-left-width: 4px;
+	border-radius: 4px;
+	color: var(--cbsmtp-black);
+	font-size: var(--cbsmtp-text);
+	font-weight: 600;
+}
+
+.cbsmtp-dns-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.cbsmtp-dns-item {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	margin: 0;
+	padding: 12px 0;
+	border-bottom: 1px solid var(--cbsmtp-gray);
+}
+
+.cbsmtp-dns-light {
+	flex: 0 0 auto;
+	width: 14px;
+	height: 14px;
+	margin-top: 2px;
+	border-radius: 50%;
+	background: var(--cbsmtp-orange);
+}
+
+.cbsmtp-dns-body {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.cbsmtp-dns-name {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	color: var(--cbsmtp-black);
+	font-size: var(--cbsmtp-text);
+	font-weight: 600;
+}
+
+.cbsmtp-dns-badge {
+	padding: 1px 8px;
+	border-radius: 10px;
+	background: var(--cbsmtp-orange);
+	color: var(--cbsmtp-white);
+	font-size: 11px;
+	font-weight: 600;
+}
+
+.cbsmtp-dns-message {
+	margin: 4px 0 0;
+	color: var(--cbsmtp-black);
+	font-size: var(--cbsmtp-text);
+}
+
+.cbsmtp-dns-record {
+	margin: 8px 0 0;
+	padding: 8px 10px;
+	overflow-x: auto;
+	background: var(--cbsmtp-row-alt);
+	border-radius: 4px;
+	font-size: 12px;
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.cbsmtp-dns-item--good .cbsmtp-dns-light,
+.cbsmtp-dns-item--good .cbsmtp-dns-badge,
+.cbsmtp-dns-overall--good .cbsmtp-dns-light {
+	background: var(--cbsmtp-green);
+}
+
+.cbsmtp-dns-item--bad .cbsmtp-dns-light,
+.cbsmtp-dns-item--bad .cbsmtp-dns-badge,
+.cbsmtp-dns-overall--bad .cbsmtp-dns-light {
+	background: var(--cbsmtp-red);
+}
+
+.cbsmtp-dns-overall--good {
+	border-left-color: var(--cbsmtp-green);
+}
+
+.cbsmtp-dns-overall--warning {
+	border-left-color: var(--cbsmtp-orange);
+}
+
+.cbsmtp-dns-overall--bad {
+	border-left-color: var(--cbsmtp-red);
+}
+
+.cbsmtp-dns-settings {
+	margin-top: 20px;
+	padding-top: 10px;
+	border-top: 1px solid var(--cbsmtp-gray);
+}
+
+/* ==========================================================================
+   11. RESPONSIVE
    ========================================================================== */
 @media screen and (max-width: 782px) {
 	.cbsmtp-header {
