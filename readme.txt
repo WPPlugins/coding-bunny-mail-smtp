@@ -2,9 +2,9 @@
 Contributors: codingbunny
 Tags: smtp, email, wp_mail, mail, phpmailer
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.0.7
+Stable tag: 1.0.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -100,6 +100,9 @@ Yes. Simply disable the "Enable SMTP" toggle.
 It is recommended to use only one SMTP/mail plugin at a time.
 
 == Changelog ==
+
+= 1.0.8 – 10/12/2026 =
+* Improved: compatibility with WordPress 7.2
 
 = 1.0.7 – 10/20/2026 =
 * New: Mail provider presets (Aruba, Register.it, IONOS, SiteGround, Gmail / Google Workspace, Microsoft 365, Brevo, SendGrid, Mailgun) that fill in host, port and encryption and show provider-specific tips
